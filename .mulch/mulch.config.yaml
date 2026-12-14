@@ -6,7 +6,6 @@ domains:
   nushell: {}
   tooling: {}
   rust: {}
-  fabro: {}
   devloop: {}
   loop-assets: {}
   conventions: {}
