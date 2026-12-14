@@ -8,19 +8,16 @@
 #   2. interpolated-regex scan — an interpolated string (`$'...'`/`$"..."`)
 #      evaluates EVERY `(...)` as a subexpression, so a regex group like
 #      `(?P<sha>...)` parses clean and dies at RUNTIME with
-#      `Command ?P<sha>... not found` (scripts/verify.nu, run
-#      01M2GVW7GGGB's implementer). `nu --ide-check` and `nu-check` both
-#      miss this class — the scan is the only reliable detector.
+#      `Command ?P<sha>... not found` (seen in a retired repo script).
+#      `nu --ide-check` and `nu-check` both miss this class — the scan is
+#      the only reliable detector.
 #
-# Scope: repo scripts/ plus every workflow's loop assets. The qualitygate
-# (fabro-bfe1) previously walked ONLY develop scripts — this is the
-# full-repo replacement, also wired into `just validate-workflows`.
+# Scope: every .nu script the repo ships (scripts/, recursively). Wired
+# into `just lint` and the pre-commit lint-nu gate.
 
 def script-paths [] {
     (glob scripts/*.nu)
-    | append (glob .fabro/workflows/*/scripts/*.nu)
     | append (glob scripts/**/*.nu)
-    | append (glob .fabro/scripts/*.nu)
     | uniq
     | sort
 }

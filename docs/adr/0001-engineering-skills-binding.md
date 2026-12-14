@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-10-03
 - Deciders: user (skill-setup directive), agent (setup-matt-pocock-skills run)
-- Related: ADR-0023 in denkhaus/fabro (product deciding record), AGENTS.md (tracker conduct)
+- Related: README.md (format-compatibility contract), AGENTS.md (tracker conduct)
 
 ## Context
 
@@ -30,8 +30,8 @@ directory of its own.
 ## Consequences
 
 - The skills call the `seeds` CLI, never `gh issue …`, for this repo.
-- This `docs/adr/` is the repo-local decision record; platform-level
-  records (the format contract, freeze policy) remain in denkhaus/fabro
-  (ADR-0023) — this ADR series records repo-local decisions only.
+- This `docs/adr/` is the repo-local decision record; the format
+  contract lives in `README.md` — this ADR series records repo-local
+  decisions only.
 - Switching trackers later means editing `docs/agents/issue-tracker.md`
   and re-running the setup skill.

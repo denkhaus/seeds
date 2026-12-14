@@ -27,8 +27,8 @@ time-series comes from.
 2. **Snapshot reconstruction, no event log.** The weekly series and
    both rates are derived from `createdAt`/`closedAt` at a clock the
    caller injects (`PaceOptions::now`). The format gains no new field
-   and no `.seeds/events.jsonl` — the compat contract (ADR-0023 in
-   denkhaus/fabro) stays untouched.
+   and no `.seeds/events.jsonl` — the compat contract (README.md
+   format-compatibility promise) stays untouched.
 3. **An honest null ETA.** The windowed rate is authoritative only
    with at least `--min-closures` (default 5) closures inside
    `--window` (default 30 days); below that the JSON reports
@@ -38,8 +38,7 @@ time-series comes from.
 4. **[Amended 2026-10-21, design v2] The ETA projects net drain, not
    gross throughput.** The v1 identity `open ÷ rate_window` silently
    assumed zero future creations — optimistic exactly when the backlog
-   grows (the failure mode fabro's friction-score drain-deficit
-   measures). v2 reports the **pace coefficient**
+   grows (the drain-deficit failure mode). v2 reports the **pace coefficient**
    `k = closures_in_window / creations_in_window` (null with
    `no_creations_in_window` when the window saw no creations) and the
    **Drain Rate** `(closures − creations) × 7 / window_days`, and the
@@ -50,7 +49,7 @@ time-series comes from.
    windowed rate stays visible as `Rate (30d)`; there is exactly one
    ETA. Also added: median open age of non-closed seeds (`Open age
    (median)`), measurement only — no verdict bands in the tracker;
-   bands are loop policy (fabro architect), not tracker policy.
+   bands are consumer policy, not tracker policy.
 5. **[Amended 2026-11-03] The surface scope carries through every
    number (seeds-b657).** Review gates refill the queue with
    low-relevance findings at every cadence, so the queue-wide `k`

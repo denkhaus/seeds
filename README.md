@@ -21,9 +21,9 @@ arrays), filter and limit semantics, exit codes, and written tracker
 state are pinned by the live differential battery
 (`crates/seeds/tests/differential.rs`) against the provisioned sd-0.5.15
 reference. Provisioning lives in `crates/seeds/tests/fixtures/sd-reference`
-(see its README); the gate provisions it (`scripts/qualitygate.nu`,
-`scripts/verify.nu`) — a missing reference FAILS the gate there, while
-plain local `cargo nextest` runs keep the skip-with-note. The battery's
+(see its README): run `bun install` there once, and the committed `sd`
+wrapper answers — a missing reference makes plain `cargo nextest` runs
+skip-with-note instead of failing. The battery's
 case list is driven by one `IMPLEMENTED_COMMANDS` matrix, so every
 future command inherits differential coverage by convention.
 
@@ -63,8 +63,7 @@ carrying its own expectation, never a silent split:
   won, so the stack is hand-rolled and minimal (ureq + rustls/ring,
   sha2, flate2, tar) behind the default-on `upgrade` cargo feature; a
   `--no-default-features` build keeps the core offline-pure. Managed
-  installs do not self-replace: image-baked (/usr, /opt → `just
-  run-images`), cargo-installed (`~/.cargo/bin` → `cargo install
+  installs do not self-replace: cargo-installed (`~/.cargo/bin` → `cargo install
   --locked seeds`), mise-managed (`mise upgrade cargo:seeds`) each get
   pointed at their own channel.
 - **onboard section content:** the marker mechanics
@@ -279,7 +278,7 @@ carrying its own expectation, never a silent split:
   produce line-disjoint diffs a git merge combines cleanly — the
   root-cause fix for the 2026-09-26 corruption incident, where
   wholesale rewrites interleaved lines and duplicated every record
-  (fabro-4cfc pt. 4). The reference appends and never reorders, so
+  (fixed 2026-09). The reference appends and never reorders, so
   the LINE ORDER of a written store legitimately diverges: both
   readers follow file order, so order-sensitive outputs agree on
   identical files and may list the same record set in a different
@@ -290,13 +289,13 @@ carrying its own expectation, never a silent split:
   as "every line verbatim, order canonical" instead of byte identity.
   Residual semantics, deliberately NOT solved by ordering: the same
   record edited on both sides still conflicts (git marks it; the
-  dedupe recipe from fabro-4cfc pt. 3 applies), and two branches
+  dedupe recipe recorded with the 2026-09 corruption fix applies), and two branches
   inserting beside the SAME line meet git's normal three-way
   behavior — canonical order removes the interleaving/duplication
   class, not edit conflicts. sd reads any line order (the round-trip
   battery has the reference read our reordered store), so no config
   flag was needed and the rollout is unconditional; the duplicate-id
-  gate battery of fabro-4cfc stays as defense in depth.
+  gate battery stays as defense in depth.
 - **doctor (hygiene batch, seeds-c228):** the check surface (12
   checks, names, pass messages, warn/fail exit semantics) and the
   `--json` envelope are sd-parity — differentially pinned. Three
@@ -401,8 +400,8 @@ A faster drop-in replacement for the sd CLI: same `.seeds/` format,
 same command surface, differential-pinned parity. The two main
 advantages: native speed, and seamless integration into Rust
 codebases via the public `seeds::commands` library API (embed the
-tracker, no shelling out). No coupling to any outer automation; this
-repo's own develop loop consumes `seeds`, never the reverse.
+tracker, no shelling out). No coupling to any outer automation — the
+tracker is this repo's own product, consumed like any other install.
 
 Second release: tag `v0.2.0` — adds the public `seeds::commands`
 library API (the command layer lifted out of the binary), letting
@@ -440,25 +439,21 @@ on PATH, so the repo's `.mise.toml` carries no tracker entry.
 
 Self-update (live since v0.4.0): `seeds upgrade` performs the
 in-process update from the releases (`--check` reports without
-installing); managed installs (image-baked, cargo-installed,
-mise-managed) are pointed at their own channel instead. The
-toolchain image consumes the pinned release artifact
-(`ARG SEEDS_VERSION` in `.fabro/Dockerfile.toolchain`, seeds-d54c
-step 5) — bumping it rebuilds via the content-hash gate.
+installing); managed installs (cargo-installed,
+mise-managed) are pointed at their own channel instead.
 
 Publishing is tag-driven: pushing a `v*` tag whose version matches the
 workspace `Cargo.toml` publishes to crates.io via
 `.github/workflows/publish.yml` (needs the `CARGO_REGISTRY_TOKEN`
 secret; tags and crate version are equal, strictly).
 
-## Push gate (operators)
+## Git hooks (operators)
 
-`lefthook.yml` runs `nu .fabro/scripts/push-gate.nu` as a pre-push hook:
-pushes to `main` refuse while runs are active or run-PRs are open
-(quota-parked runs do not refuse). Operators enable it once per checkout
-with `lefthook install`; `git push --no-verify` is the human escape.
-Run sandboxes never install hooks — that invariant keeps the develop
-line's own stage pushes unstalled.
+`lefthook.yml` wires two pre-commit gates: betterleaks scans the staged
+files for secrets, lint-nu lints every `.nu` script under `scripts/` —
+both resolved through mise. Operators enable the hooks once per checkout
+with `lefthook install` (or `just bootstrap`); `git commit --no-verify`
+is the human escape.
 
 ## Build & test
 

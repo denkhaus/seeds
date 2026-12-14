@@ -15,7 +15,8 @@ unreachable_pub = "warn"
 [workspace.lints.clippy]
 pedantic = { level = "warn", priority = -2 }
 allow_attributes_without_reason = "warn"
-# Allowed pedantic lints (mirrors denkhaus/fabro workspace policy)
+# Allowed pedantic lints (mirrors the rust-style-guide policy,
+# .agents/skills/rust-style-guide/)
 implicit_hasher = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
@@ -29,7 +30,7 @@ cast_precision_loss = "allow"
 doc_markdown = "allow"
 # `.map(..).unwrap_or_default()` beats `map_or_default()`: the method
 # stabilized only after 2026-04-14, so consumers on older pinned
-# toolchains (fabro CI clippy, nightly-2026-04-14) cannot compile it
+# toolchains (e.g. a nightly-2026-04-14 clippy) cannot compile it
 # (4070ea1).
 map_unwrap_or = "allow"
 # Disallowed restriction lints
