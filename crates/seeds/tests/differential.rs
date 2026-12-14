@@ -601,6 +601,21 @@ fn matrix() -> Vec<Case> {
             command: "update",
             args:    &["update", "tst-zzzz", "--title", "x", "--json"],
         },
+        // update takes exactly ONE id — surplus positionals reject like
+        // the reference's commander: loud exit 1, empty stdout, stderr
+        // note, store untouched (seeds-6b51).
+        Case {
+            name:    "update_extra_positional_error",
+            command: "update",
+            args:    &[
+                "update",
+                "tst-0002",
+                "tst-0003",
+                "--status",
+                "in_progress",
+                "--json",
+            ],
+        },
         // close: with reason, closing a blocker, error path
         Case {
             name:    "close_with_reason",

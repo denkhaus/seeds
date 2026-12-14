@@ -12,8 +12,10 @@ use crate::{SeedRecord, Status, timeutil};
 /// library-side; `None` leaves the field untouched.
 #[derive(Clone, Debug, Default)]
 pub struct UpdateInput {
-    /// The target id (`None` reproduces the usage error).
-    pub id:                     Option<String>,
+    /// The target ids: exactly ONE. Empty reproduces the usage error;
+    /// surplus ids reproduce the reference's commander arity error —
+    /// `update` takes one id, unlike `close` (seeds-6b51).
+    pub ids:                    Vec<String>,
     /// `--status` raw text.
     pub status:                 Option<String>,
     /// `--title`.
@@ -157,7 +159,18 @@ pub fn update(ctx: &CommandContext, input: &UpdateInput) -> CommandOutcome {
     let json = mode == WriteFormat::Json;
     let result = (|| -> Result<(SeedRecord, Option<DescriptionShape>), CommandError> {
         let message_of = |text: String| CommandError::new("update", text, json);
-        let Some(id) = input.id.clone() else {
+        // Arity before anything else — the reference's commander rejects
+        // surplus ids at parse time, before option or store validation
+        // (seeds-6b51): loud exit 1 on stderr, no JSON envelope, no
+        // write. The old silent "first id wins" shape was an
+        // undocumented split and ate bundle updates.
+        if input.ids.len() > 1 {
+            return Err(CommandError::stderr_only(&format!(
+                "error: too many arguments for 'update'. Expected 1 argument but got {}.",
+                input.ids.len()
+            )));
+        }
+        let Some(id) = input.ids.first().cloned() else {
             return Err(message_of("usage: seeds update <id>".to_owned()));
         };
         let verb_count = [

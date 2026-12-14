@@ -118,7 +118,7 @@ fn typed_inputs_produce_the_reference_envelopes() {
 
     // update mutates and returns the updated projection.
     let outcome = commands::update(&ctx, &UpdateInput {
-        id: Some(id.clone()),
+        ids: vec![id.clone()],
         status: Some("in_progress".to_owned()),
         json: true,
         ..Default::default()
@@ -129,14 +129,14 @@ fn typed_inputs_produce_the_reference_envelopes() {
     // description stays the set path; append_description is the
     // additive append verb (seeds-0297): one blank line between.
     let outcome = commands::update(&ctx, &UpdateInput {
-        id: Some(id.clone()),
+        ids: vec![id.clone()],
         description: Some("Base".to_owned()),
         json: true,
         ..Default::default()
     });
     assert!(outcome.success, "set failed: {}", outcome.stderr);
     let outcome = commands::update(&ctx, &UpdateInput {
-        id: Some(id),
+        ids: vec![id],
         append_description: Some("Note".to_owned()),
         json: true,
         ..Default::default()

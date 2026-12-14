@@ -530,6 +530,67 @@ fn update_applies_fields_and_json_shape() {
     );
 }
 
+/// `update` takes exactly ONE id: surplus positionals reproduce the
+/// reference's commander arity error — loud exit 1, plain stderr (no
+/// JSON envelope even under `--json`), and neither record moves
+/// (seeds-6b51; the old silent "first id wins" shape ate bundle
+/// updates with a partial success message).
+#[test]
+fn update_rejects_multiple_ids_like_reference() {
+    let dir = temp_store("update-multi-id");
+    write_records(&dir, &standard());
+
+    let output = run(&dir, &[
+        "update",
+        "tst-0002",
+        "tst-0003",
+        "--status",
+        "in_progress",
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "");
+    let text = String::from_utf8(output.stderr.clone()).expect("utf-8");
+    assert_eq!(
+        text,
+        "error: too many arguments for 'update'. Expected 1 argument but got 2.\n"
+    );
+
+    // --json does not envelope a parse-time arity error.
+    let output = run(&dir, &[
+        "update",
+        "tst-0002",
+        "tst-0003",
+        "--status",
+        "in_progress",
+        "--json",
+    ]);
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "");
+    assert!(
+        String::from_utf8_lossy(&output.stderr).starts_with("error: too many arguments"),
+        "plain stderr text, not a JSON envelope"
+    );
+
+    // Three surplus ids name the real count.
+    let output = run(&dir, &["update", "tst-0002", "tst-0003", "tst-0004"]);
+    assert_eq!(output.status.code(), Some(1));
+    let text = String::from_utf8(output.stderr.clone()).expect("utf-8");
+    assert!(
+        text.contains("Expected 1 argument but got 3."),
+        "arity error names the actual count: {text}"
+    );
+
+    // Nothing moved: under the old silent shape tst-0002 would now be
+    // in_progress (tst-0003 already carries that status in the fixture,
+    // so tst-0002 is the probe that can actually regress).
+    let value = stdout_json(&run(&dir, &["show", "tst-0002", "--format", "json"]));
+    assert_eq!(
+        value["issue"]["status"],
+        json!("open"),
+        "tst-0002 untouched"
+    );
+}
+
 #[test]
 fn update_extensions_merge_and_clear() {
     let dir = temp_store("update-ext");

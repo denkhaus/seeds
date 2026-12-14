@@ -249,7 +249,7 @@ fn cmd_update(args: &[String]) -> ExitCode {
         return ExitCode::FAILURE;
     };
     let input = UpdateInput {
-        id:                     parsed.positionals.first().cloned(),
+        ids:                    parsed.positionals.clone(),
         status:                 parsed.options.get("status").cloned(),
         title:                  parsed.options.get("title").cloned(),
         assignee:               parsed.options.get("assignee").cloned(),
