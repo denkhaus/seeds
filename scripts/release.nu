@@ -204,7 +204,16 @@ def main [
         restore-worktree
         fail "git add failed — bumped files restored"
     }
-    let commit_res = (^git commit -m $message | complete)
+    # The bump sets .mise.toml's cargo:seeds pin to the not-yet-published
+    # version (crates.io only gets it after the tag push). The pre-commit
+    # hooks run through `mise exec`, which would otherwise auto-install that
+    # missing pin and fail before the release exists. Disable the self-pin
+    # for this commit only — betterleaks and lint-nu still run normally.
+    let commit_res = (with-env {
+        MISE_DISABLE_TOOLS: "cargo:seeds"
+        MISE_AUTO_INSTALL: "false"
+        MISE_EXEC_AUTO_INSTALL: "false"
+    } { ^git commit -m $message | complete })
     if $commit_res.exit_code != 0 {
         if ($commit_res.stdout | is-not-empty) { print ($commit_res.stdout | str trim) }
         if ($commit_res.stderr | is-not-empty) { print -e ($commit_res.stderr | str trim) }
