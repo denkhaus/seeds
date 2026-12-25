@@ -18,7 +18,7 @@ bun = "1.4.0"
 # drop-in compatible with @os-eco/mulch-cli 0.10.7, binary `mulch`
 # replaces `ml`. Same cutover pattern as cargo:seeds (seeds-3791);
 # bump with each mulch release (tag == version, strictly).
-"cargo:mulch" = "0.1.0"
+"cargo:mulch" = "0.3.0"
 lefthook = "2.1.14"          # git lifecycle hooks (pre-commit gates)
 betterleaks = "1.10.1"       # secrets scanning (pre-commit gate)
 

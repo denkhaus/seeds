@@ -10,6 +10,7 @@
 # the recipe's detail comments, directly above the target.
 
 # Default target — list every recipe (root + all modules, grouped).
+[private]
 default:
     @just --list --list-submodules
 

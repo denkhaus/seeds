@@ -25,3 +25,14 @@ build:
 # Build and install the seeds CLI globally (--force reinstalls same version).
 install: build
     @cd {{ ROOT }} && cargo install --path crates/seeds --locked --force
+
+# Release discipline (d54c): tag == Cargo.toml version, strictly. Bumps
+# Cargo.toml (version + next-release comment), Cargo.lock (seeds package
+# entry), and .mise.toml (cargo:seeds pin); gates with fmt, clippy -D
+# warnings, nextest --locked, and lint-nu; commits, creates an annotated
+# v<version> tag, then asks before `git push --atomic` of main + tag
+# (publish.yml and release.yml trigger on the tag). Requires a clean main.
+#
+# Cut a release: bump, verify, commit, tag, and push (prompts before push).
+release version summary="":
+    @cd {{ ROOT }} && nu scripts/release.nu "{{ version }}" "{{ summary }}"
